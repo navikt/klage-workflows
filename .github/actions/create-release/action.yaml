@@ -17,9 +17,27 @@ runs:
       id: body
       shell: bash
       env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        SERVER_URL: ${{ github.server_url }}
+        SHA: ${{ github.sha }}
+        TAG: ${{ inputs.tag }}
         EVENT_NAME: ${{ github.event_name }}
         BASE_IMAGE: ${{ inputs.base-image }}
       run: |
+        set -euo pipefail
+        prev=$(gh release list -R "$REPO" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')
+
+        commits=''
+        compare_failed=false
+        if [ -n "$prev" ]; then
+          # Compare API lists oldest first; show newest first. Merge commits are skipped, their commits are listed.
+          commits=$(gh api --paginate "repos/$REPO/compare/$prev...$SHA?per_page=100" \
+            --jq '.commits[] | select((.parents | length) < 2)
+                  | "- \(.commit.message | split("\n")[0]) ([`\(.sha[0:7])`](\(.html_url))) – \(.commit.author.name)"' | tac) \
+            || { compare_failed=true; echo "::warning::Could not list commits since $prev"; }
+        fi
+
         delimiter="EOF_$(openssl rand -hex 8)"
         {
           echo "body<<$delimiter"
@@ -31,11 +49,24 @@ runs:
             echo "Base image: \`$BASE_IMAGE\`"
             echo
           fi
+          if [ -z "$prev" ]; then
+            echo 'First release.'
+          elif [ "$compare_failed" = true ]; then
+            echo "**Full Changelog**: $SERVER_URL/$REPO/compare/$prev...$TAG"
+          elif [ -z "$commits" ]; then
+            echo "No code changes since \`$prev\`."
+          else
+            echo "## Commits since \`$prev\`"
+            echo
+            echo "$commits"
+            echo
+            echo "**Full Changelog**: $SERVER_URL/$REPO/compare/$prev...$TAG"
+          fi
           echo "$delimiter"
         } >> "$GITHUB_OUTPUT"
     - name: Create release
       uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
       with:
         tag: ${{ inputs.tag }}
+        commit: ${{ github.sha }}
         body: ${{ steps.body.outputs.body }}
-        generateReleaseNotes: true
