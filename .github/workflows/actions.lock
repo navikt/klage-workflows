@@ -222,7 +222,7 @@ dependencies:
             - 'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6'
     'navikt/klage-workflows@main':
         ref: 'main'
-        commit: 'sha1-c1f1c0bf9a9ebcceba643a3c15e126a63feeb993'
+        commit: 'sha1-57dd17ee923a4666679d989c3d09d0ec34d0ce61'
         owner_id: 11848947
         repo_id: 1114697711
         uses:
