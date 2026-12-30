@@ -73,34 +73,25 @@ jobs:
             exit 1
           fi
 
-      - name: Checkout Dockerfile
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-          sparse-checkout: Dockerfile
-          sparse-checkout-cone-mode: false
-
-      # The image may have been built days ago. The base image only counts as current if its layers
-      # are the bottom layers of the app image. Otherwise the line is left out of the release.
-      - name: Find base image of deployed image
-        id: base-image
+      - name: Look up base image of the build
+        uses: actions/cache/restore@v6.1.0
         continue-on-error: true
-        env:
-          APP_IMAGE: ${{ steps.image-registry.outputs.registry }}/${{ github.event.repository.name }}:${{ github.sha }}
+        with:
+          path: base-image-of-build
+          key: base-image-of-${{ steps.version.outputs.version }}
+
+      # Recorded by build-deploy-main.yaml. Missing for builds older than 7 days or from before this was added.
+      - name: Read base image of the build
+        id: base-image
         run: |
-          set -euo pipefail
-          image=$(awk '/^FROM/ {print $2; exit}' Dockerfile)
-          digest=$(crane digest "$image")
-          base_layers=$(crane config "$image" | jq -c '.rootfs.diff_ids')
-          app_layers=$(crane config "$APP_IMAGE" | jq -c '.rootfs.diff_ids')
-          if jq -en --argjson b "$base_layers" --argjson a "$app_layers" '($b | length) > 0 and $a[0:($b | length)] == $b' > /dev/null; then
-            echo "App image is built on $image@$digest"
-            echo "image=$image@$digest" >> "$GITHUB_OUTPUT"
-            echo "digest=$digest" >> "$GITHUB_OUTPUT"
-            echo "$digest" > base-image-digest
+          if [ -s base-image-of-build ]; then
+            base_image=$(head -n 1 base-image-of-build)
+            echo "App image is built on $base_image"
+            echo "image=$base_image" >> "$GITHUB_OUTPUT"
+            echo "digest=${base_image##*@}" >> "$GITHUB_OUTPUT"
+            echo "${base_image##*@}" > base-image-digest
           else
-            echo "App image is not built on the current $image ($digest)"
+            echo "::notice::Base image of ${{ steps.version.outputs.version }} is unknown. It is left out of the release."
           fi
 
       # Lets the next scheduled run skip the rebuild when this base image is already in prod.

@@ -98,6 +98,19 @@ jobs:
           image: ${{ steps.build.outputs.image }}
           nav-cluster: ${{ inputs.dev-cluster }}
           nav-environment: dev
+      # Lets "Manual deploy of main to prod" show which base image this build used.
+      - name: Write base image of this build
+        if: ${{ needs.check-base-image.outputs.digest != '' }}
+        env:
+          BASE_IMAGE: ${{ needs.check-base-image.outputs.image }}@${{ needs.check-base-image.outputs.digest }}
+        run: echo "$BASE_IMAGE" > base-image-of-build
+      - name: Remember base image of this build
+        if: ${{ needs.check-base-image.outputs.digest != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: base-image-of-build
+          key: base-image-of-${{ steps.build.outputs.tag }}
 
   e2e-tests:
     if: ${{ !cancelled() && needs.build-and-deploy-to-dev.result == 'success' && inputs.e2e-tests != 'none' }}
