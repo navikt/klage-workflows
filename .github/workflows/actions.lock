@@ -15,7 +15,6 @@ workflows:
         - 'github/codeql-action@v4.39.3'
     '.github/workflows/deploy-manually-to-prod.yaml':
         - 'actions/cache@v6.1.0'
-        - 'actions/checkout@v7.0.1'
         - 'imjasonh/setup-crane@v0.7'
         - 'nais/login@v0'
         - 'navikt/klage-workflows@main'
@@ -223,7 +222,7 @@ dependencies:
             - 'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6'
     'navikt/klage-workflows@main':
         ref: 'main'
-        commit: 'sha1-ca02a81e4346befaf9224de1f2c135d9993713f0'
+        commit: 'sha1-f3f2f867463a655d1371038cb34e861488da3d59'
         owner_id: 11848947
         repo_id: 1114697711
         uses:
