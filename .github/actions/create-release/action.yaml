@@ -9,6 +9,10 @@ inputs:
     description: 'Base image (with digest) the app image was built on. Shown in the release body.'
     required: false
     default: ''
+  note:
+    description: 'Line shown at the top of the release body, e.g. why the release was made.'
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -24,6 +28,7 @@ runs:
         TAG: ${{ inputs.tag }}
         EVENT_NAME: ${{ github.event_name }}
         BASE_IMAGE: ${{ inputs.base-image }}
+        NOTE: ${{ inputs.note }}
       run: |
         set -euo pipefail
         prev=$(gh release list -R "$REPO" --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName // empty')
@@ -41,7 +46,10 @@ runs:
         delimiter="EOF_$(openssl rand -hex 8)"
         {
           echo "body<<$delimiter"
-          if [ "$EVENT_NAME" = 'schedule' ]; then
+          if [ -n "$NOTE" ]; then
+            echo "$NOTE"
+            echo
+          elif [ "$EVENT_NAME" = 'schedule' ]; then
             echo '**Scheduled rebuild** to pick up a new base image.'
             echo
           fi
