@@ -14,10 +14,11 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'github/codeql-action@v4.39.3'
     '.github/workflows/deploy-manually-to-prod.yaml':
+        - 'actions/cache@v6.1.0'
+        - 'actions/checkout@v7.0.1'
         - 'imjasonh/setup-crane@v0.7'
         - 'nais/login@v0'
         - 'navikt/klage-workflows@main'
-        - 'ncipollo/release-action@v1.21.0'
     '.github/workflows/e2e-tests.yaml':
         - 'navikt/kabal-e2e-tests@main'
         - 'navikt/kabin-e2e-tests@main'
@@ -222,7 +223,7 @@ dependencies:
             - 'oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6'
     'navikt/klage-workflows@main':
         ref: 'main'
-        commit: 'sha1-57dd17ee923a4666679d989c3d09d0ec34d0ce61'
+        commit: 'sha1-ca02a81e4346befaf9224de1f2c135d9993713f0'
         owner_id: 11848947
         repo_id: 1114697711
         uses:
@@ -243,11 +244,6 @@ dependencies:
             - 'nais/login@40b72a35a18ddf2ad74b632461139ab838cc2a2f'
             - 'navikt/klage-job-status@37ae56a7c48a6c573115d29f38cd4fe3aa7ed1d2'
     'ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd':
-        ref: 'v1.21.0'
-        commit: 'sha1-339a81892b84b4eeb0f6e744e4574d79d0d9b8dd'
-        owner_id: 5712756
-        repo_id: 204020546
-    'ncipollo/release-action@v1.21.0':
         ref: 'v1.21.0'
         commit: 'sha1-339a81892b84b4eeb0f6e744e4574d79d0d9b8dd'
         owner_id: 5712756
