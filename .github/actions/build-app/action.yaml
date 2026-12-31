@@ -38,7 +38,7 @@ runs:
         java-version: ${{ inputs.java-version }}
         distribution: temurin
     - name: Setup Gradle
-      uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+      uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       with:
         cache-overwrite-existing: true
         cache-encryption-key: ${{ inputs.gradle-encryption-key }}
@@ -49,7 +49,7 @@ runs:
         ORG_GRADLE_PROJECT_githubUser: x-access-token
         ORG_GRADLE_PROJECT_githubPassword: ${{ inputs.github-token }}
     - name: Build & push Docker image
-      uses: nais/docker-build-push@588f76a6f45aeb1e75d5e8417ec6ef6d79b2b39f # v0
+      uses: nais/docker-build-push@2cbd64fdee88210aa12d6e871b4672f036a55ee7 # v1.0.2
       id: docker-build-push
       with:
         team: klage
